@@ -15,12 +15,15 @@ fi
 
 if [[ -e $target ]]; then
   target=$(wslpath -w "$target") || exit 4
-elif [[ $target != *:* ]]; then
+  # explorer.exe exits 1 even on success; anything else means interop failed to launch it.
+  /mnt/c/Windows/explorer.exe "$target"
+  rc=$?
+  (( rc <= 1 )) || exit 4
+elif [[ $target == *:* ]]; then
+  # explorer.exe opens File Explorer instead of the browser for long URLs with a query;
+  # the URL protocol handler hands any URL to the default browser unchanged.
+  /mnt/c/Windows/System32/rundll32.exe url.dll,FileProtocolHandler "$target" || exit 4
+else
   echo "${0##*/}: file '$target' does not exist" >&2
   exit 2
 fi
-
-# explorer.exe exits 1 even on success; anything else means interop failed to launch it.
-/mnt/c/Windows/explorer.exe "$target"
-rc=$?
-(( rc <= 1 )) || exit 4
