@@ -26,6 +26,7 @@ omp/.omp/agent/predict
 omp/.omp/agent/sessions
 omp/.omp/agent/terminal-sessions
 omp/.omp/chrome-libs
+omp/.omp/debug
 omp/.omp/gpu_cache.json
 omp/.omp/install-id
 omp/.omp/logs
@@ -55,6 +56,7 @@ omp/.omp/profiles/*/agent/predict
 omp/.omp/profiles/*/agent/sessions
 omp/.omp/profiles/*/agent/terminal-sessions
 omp/.omp/profiles/*/chrome-libs
+omp/.omp/profiles/*/debug
 omp/.omp/profiles/*/gpu_cache.json
 omp/.omp/profiles/*/install-id
 omp/.omp/profiles/*/logs

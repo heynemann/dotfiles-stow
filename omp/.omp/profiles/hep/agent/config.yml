@@ -6,7 +6,7 @@ composer:
   shape: box
 theme:
   dark: titanium
-setupVersion: 2
+setupVersion: 3
 dev:
   autoqaConsent: granted
 skills:
@@ -20,4 +20,7 @@ skills:
     - /home/heynemann/.omp/profiles/hep/skills-sh/.agents/skills
     - /home/heynemann/.omp/profiles/hep/agent/skills
 codexResets:
-  autoRedeem: "yes"
+  autoRedeem5h: yes
+  autoRedeemWeekly: yes
+update:
+  auto: true
