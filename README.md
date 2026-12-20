@@ -47,7 +47,7 @@ the calling model; neither spawns nested agents or approves on the user's behalf
 
 Shared source and local review tooling live in the private
 [hep-design-system](https://github.com/hepdevorg/hep-design-system) repository,
-normally checked out at `~/src/heporg/hep-design-system`. Its README and
+normally checked out at `~/src/hep/hep-design-system`. Its README and
 `docs/review-workflow.md` own the actual build/capture/check commands. Start the
 loopback-only review studio there and use the web page to approve or request
 changes to an immutable proposal revision. A new source/evidence revision
