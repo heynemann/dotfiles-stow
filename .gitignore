@@ -14,6 +14,7 @@ omp/.omp/*.db.*
 omp/.omp/*.db-shm
 omp/.omp/*.db-wal
 omp/.omp/agent/last-changelog-version
+omp/.omp/agent/codex-client-version.json
 omp/.omp/agent/*.db
 omp/.omp/agent/*.db.*
 omp/.omp/agent/*.db-shm
@@ -52,6 +53,7 @@ omp/.omp/profiles/*/agent/cache
 omp/.omp/profiles/*/agent/custom-session-files
 omp/.omp/profiles/*/agent/hypa-pi.json
 omp/.omp/profiles/*/agent/last-changelog-version
+omp/.omp/profiles/*/agent/codex-client-version.json
 omp/.omp/profiles/*/agent/predict
 omp/.omp/profiles/*/agent/sessions
 omp/.omp/profiles/*/agent/terminal-sessions
