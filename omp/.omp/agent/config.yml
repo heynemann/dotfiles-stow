@@ -10,3 +10,7 @@ dev:
   autoqaConsent: granted
 update:
   auto: true
+skills:
+  customDirectories:
+    - /home/heynemann/.omp/skills-sh/.agents/skills
+    - /home/heynemann/.omp/agent/skills

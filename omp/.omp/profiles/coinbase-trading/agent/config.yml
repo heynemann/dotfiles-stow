@@ -3,3 +3,7 @@ modelRoles:
 update:
   auto: true
 setupVersion: 3
+skills:
+  customDirectories:
+    - /home/heynemann/.omp/profiles/coinbase-trading/skills-sh/.agents/skills
+    - /home/heynemann/.omp/profiles/coinbase-trading/agent/skills
