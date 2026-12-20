@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# xdg-open for WSL (on PATH only under WSL, see ~/.alias.zsh): Windows opens URLs in
+# the default browser and files/directories with their associated app.
+if (( $# != 1 )); then
+  echo "usage: ${0##*/} {file|directory|URL}" >&2
+  exit 1
+fi
+
+target=$1
+if [[ $target == file://* ]]; then
+  target=${target#file://}
+  target=${target#localhost}
+  target=$(printf '%b' "${target//%/\\x}")
+fi
+
+if [[ -e $target ]]; then
+  target=$(wslpath -w "$target") || exit 4
+elif [[ $target != *:* ]]; then
+  echo "${0##*/}: file '$target' does not exist" >&2
+  exit 2
+fi
+
+# explorer.exe exits 1 even on success; anything else means interop failed to launch it.
+/mnt/c/Windows/explorer.exe "$target"
+rc=$?
+(( rc <= 1 )) || exit 4

@@ -1,11 +1,10 @@
 # Platform-specific: WSL2 opens things through Windows, native Linux via xdg-open
 if [[ -n $WSL_DISTRO_NAME || -e /proc/sys/fs/binfmt_misc/WSLInterop ]]; then
-  export BROWSER='/mnt/c/Windows/explorer.exe'
-  alias wslview='/mnt/c/Windows/explorer.exe'
-  alias open='wslview'
-else
-  alias open='xdg-open'
+  # Real executables (not aliases) so programs that spawn xdg-open/wslview/$BROWSER work too
+  export PATH="$HOME/.config/zsh/wsl-bin:$PATH"
+  export BROWSER=xdg-open
 fi
+alias open='xdg-open'
 alias ls="ls --color"
 
 # Copy/paste: Wayland (Omarchy, WSLg with wl-clipboard) or X11
