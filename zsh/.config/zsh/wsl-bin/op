@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# 1Password CLI for WSL (on PATH only under WSL, see ~/.alias.zsh): runs the Windows op.exe,
+# which unlocks through the Windows 1Password app and Windows Hello.
+exec op.exe "$@"
