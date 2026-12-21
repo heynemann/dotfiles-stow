@@ -49,3 +49,7 @@ source "$ZSH_CFG/includes/general.zsh"
 source "$ZSH_CFG/includes/starship.zsh"
 
 export PATH="/home/heynemann/.stripe/bin:$PATH"
+
+
+# Added by Antigravity CLI installer
+export PATH="/home/heynemann/.local/bin:$PATH"

@@ -1,6 +1,6 @@
 modelRoles:
-  default: openai-codex/gpt-6.1-sol:high
   judge: openrouter/typesafe/jev-1.14
+  default: anthropic/claude-opus-5-5
 symbolPreset: unicode
 composer:
   shape: box

@@ -243,6 +243,13 @@
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
+    "tgk": {
+      "commit": "656899c1bd2a272a6453fa717860ef0c05ed066e",
+      "computedHash": "e7d413b72c2982647358ab2aa385257c22a11771f11e66607e5ca3b43e6a7cee",
+      "skillPath": "skills/tgk/SKILL.md",
+      "source": "heynemann/tgk-rs",
+      "sourceType": "github"
+    },
     "to-questionnaire": {
       "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "computedHash": "0bcb2b31a45a3d176daa07c16d6532ee7819b802de081090c3fa856702767b13",
