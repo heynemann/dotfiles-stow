@@ -1,0 +1,25 @@
+modelRoles:
+  default: hep-qa-infra/claude-opus-5.5:high
+symbolPreset: unicode
+composer:
+  shape: box
+theme:
+  dark: titanium
+setupVersion: 3
+dev:
+  autoqaConsent: granted
+skills:
+  enablePiUser: false
+  enableClaudeUser: false
+  enableClaudeProject: false
+  enableCodexUser: false
+  enableAgentsUser: false
+  enableAgentsProject: false
+  customDirectories:
+    - /home/heynemann/.omp/profiles/hep-qa/skills-sh/.agents/skills
+    - /home/heynemann/.omp/profiles/hep-qa/agent/skills
+codexResets:
+  autoRedeem5h: yes
+  autoRedeemWeekly: yes
+update:
+  auto: true
