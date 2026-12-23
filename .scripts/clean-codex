@@ -1,0 +1,12 @@
+#!/bin/sh
+# Git's clean filter for Codex settings: drops what belongs to one computer,
+# the folders it trusts (their names would be public), the hooks it trusts
+# and what it has already asked.
+exec awk '
+  /^[[:space:]]*\[/ { drop = ($0 ~ /^[[:space:]]*\[+[[:space:]]*(projects|hooks[[:space:]]*\.[[:space:]]*state)([[:space:]]*[.\]]|[[:space:]]*$)/) }
+  drop { next }
+  /^[[:space:]]*projects[[:space:]]*[.=]/ { next }
+  /^[[:space:]]*screen_reader_detection_done[[:space:]]*=/ { next }
+  /^[[:space:]]*$/ { blank = 1; next }
+  { if (blank && printed) print ""; blank = 0; printed = 1; print }
+'

@@ -1,5 +1,32 @@
 # dotfiles-stow
-GNU Stow version of dotfiles.
+GNU Stow version of dotfiles. Run `make` to link everything into your home.
+
+## Claude Code, Codex, OpenCode and Pi
+
+`make` links these settings file by file (`.scripts/ai-config`), so changes made in the
+tools show up in `git diff` here:
+
+| Package | Shared |
+| --- | --- |
+| `claude` | `~/.claude/settings.json`, and `CLAUDE.md`, `agents`, `commands`, `skills` and similar when you add them |
+| `codex` | `~/.codex/config.toml` and profiles, `AGENTS.md`, `prompts`, `skills` |
+| `opencode` | `~/.config/opencode/opencode.json`, `AGENTS.md`, `agents`, `commands`, `skills` |
+| `pi` | `~/.pi/agent/settings.json`, `AGENTS.md`, `extensions`, `prompts`, `skills` |
+
+To share a new file, create it in the package here and run `make`. Everything not listed in
+`.gitignore` stays on its computer: sign-ins, history, caches and installed plugins. A Git
+filter leaves out the folders Codex trusts and other local state, and a pre-commit hook
+refuses lines that look like credentials or home folders.
+
+OpenCode replaces its link with a file when it saves settings. `make` takes that file in and
+links it again.
+
+On a new computer, after `make`:
+
+1. Install [hep](https://github.com/hepdevorg/hep-cli) and run `hep login --env qa`.
+2. Run `hep install gateway --env qa --harness claude-code,codex,opencode,pi`. This also writes
+   the Gateway extensions of OpenCode and Pi, which depend on the installed hep.
+3. In Claude Code and Codex, accept the `hepos` marketplace and the `hep-qa` plugin.
 
 ## hep UX architect
 

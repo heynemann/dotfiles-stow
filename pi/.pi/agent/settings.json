@@ -1,0 +1,7 @@
+{
+  "packages": [
+    "git:github.com/hepdevorg/hep-plugin@pi-qa"
+  ],
+  "defaultProvider": "anthropic",
+  "defaultModel": "claude-opus-5-5"
+}

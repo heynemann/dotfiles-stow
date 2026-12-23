@@ -1,0 +1,67 @@
+{
+  "apiKeyHelper": "for h in \"/opt/homebrew/bin/hep\" \"/home/linuxbrew/.linuxbrew/bin/hep\" \"/usr/local/bin/hep\" \"$HOME/.local/bin/hep\"; do [ -x \"$h\" ] || continue; [ -O \"$h\" ] || continue; [ -O \"${h%/*}\" ] || continue; exec \"$h\" gateway token --harness claude-code --env qa --auth login --realm qa.hep.dev; done; : \"${hep_not_found:?hep is not installed where this looks for it}\"",
+  "env": {
+    "ANTHROPIC_BASE_URL": "https://gw.llm.qa.hep.dev",
+    "ANTHROPIC_CUSTOM_HEADERS": "X-Harness-ID: claude-code",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_API_KEY_HELPER_TTL_MS": "600000",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-5.5",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-opus-5.5",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "claude-opus-5.5",
+    "ANTHROPIC_DEFAULT_MODEL": "claude-opus-5.5",
+    "CLAUDE_CODE_MAX_CONTEXT_TOKENS": "524288"
+  },
+  "modelPicker": {
+    "options": [
+      {
+        "model": "deepseek-v4-pro-0813",
+        "label": "DeepSeek: DeepSeek V4 Pro 0813",
+        "description": "hepos Gateway (QA)"
+      },
+      {
+        "model": "gemini-4-neon",
+        "label": "Gemini 4 Neon",
+        "description": "hepos Gateway (QA)"
+      },
+      {
+        "model": "glm-5.3-flash",
+        "label": "Z.ai: GLM 5.3 Flash",
+        "description": "hepos Gateway (QA)"
+      },
+      {
+        "model": "gpt-6.2-sol",
+        "label": "GPT-6.2-Sol",
+        "description": "hepos Gateway (QA)"
+      },
+      {
+        "model": "hep/virtual/implementation",
+        "label": "implementation",
+        "description": "hepos Gateway (QA)"
+      },
+      {
+        "model": "hep/virtual/product-discovery",
+        "label": "product-discovery",
+        "description": "hepos Gateway (QA)"
+      },
+      {
+        "model": "openai/gpt-6.1-sol",
+        "label": "GPT-6.1-Sol",
+        "description": "hepos Gateway (QA)"
+      }
+    ],
+    "replaceBuiltInOptions": false
+  },
+  "enabledPlugins": {
+    "hep-qa@hepos": true
+  },
+  "extraKnownMarketplaces": {
+    "hepos": {
+      "source": {
+        "source": "github",
+        "repo": "hepdevorg/hep-plugin"
+      },
+      "autoUpdate": true
+    }
+  },
+  "theme": "auto"
+}

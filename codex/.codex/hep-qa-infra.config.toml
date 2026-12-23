@@ -1,0 +1,4 @@
+model_provider = "hep-qa-infra"
+web_search = "disabled"
+
+[tui]

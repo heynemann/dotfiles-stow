@@ -1,0 +1,33 @@
+#!/bin/sh
+# Links the settings of Claude Code, Codex, OpenCode and Pi into your home,
+# file by file: their folders also hold sign-ins, history and caches, which
+# must stay out of this public repository. Safe to run again.
+set -eu
+
+cd "$(dirname "$0")/.."
+
+# Before any link exists: from then on the tools write into this checkout.
+git config core.hooksPath .githooks
+git config filter.codex-settings.clean .scripts/clean-codex
+git config filter.codex-settings.smudge cat
+git config filter.codex-settings.required true
+git config filter.pi-settings.clean "sed '/^  \"lastChangelogVersion\": .*,\$/d'"
+git config filter.pi-settings.smudge cat
+git config filter.pi-settings.required true
+
+# OpenCode replaces the link with a file when it saves. Take that file in.
+file=.config/opencode/opencode.json
+if [ -f "$HOME/$file" ] && [ ! -L "$HOME/$file" ]; then
+  stow --no-folding --adopt -t "$HOME" opencode
+  git diff --quiet -- opencode || echo "opencode: took this computer's $file; see git diff opencode"
+fi
+
+if ! stow --no-folding -t "$HOME" claude codex opencode pi; then
+  cat >&2 <<'HELP'
+
+This computer already has some of these files. For each package listed above:
+  keep this computer's version   stow --no-folding --adopt -t ~ <package>, then review git diff
+  use the repository's version   move the file away, then run make again
+HELP
+  exit 1
+fi

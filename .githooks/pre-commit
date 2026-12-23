@@ -1,0 +1,16 @@
+#!/bin/sh
+# This repository is public. Refuse staged AI CLI settings that hold a
+# credential or name a folder of this computer.
+set -eu
+
+found=$(git diff --cached -U0 --no-color -- claude codex opencode pi | grep -E '^\+[^+]' | grep -nE \
+  -e '(sk-|gh[pousr]_|github_pat_|hep_|xox[abpr]-|AKIA)[A-Za-z0-9_-]{12,}' \
+  -e '-----BEGIN [A-Z ]*PRIVATE KEY' \
+  -e '"?[A-Za-z_-]*([Tt]oken|TOKEN|[Ss]ecret|SECRET|[Pp]assword|PASSWORD|[Aa]pi[_-]?[Kk]ey|API_KEY)"?[[:space:]]*[:=][[:space:]]*"[^"$ {]{16,}"' \
+  -e '(/home/|/Users/)[^/ "]+/' | grep -vE '/home/linuxbrew/' || true)
+
+[ -z "$found" ] && exit 0
+echo 'pre-commit: these staged lines look private, and this repository is public:' >&2
+echo "$found" | sed -E 's/^([0-9]+:.{0,28}).*/  \1…/' >&2
+echo 'Take them out, or commit with --no-verify if they are not.' >&2
+exit 1

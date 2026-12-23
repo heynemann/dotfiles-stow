@@ -1,0 +1,5 @@
+{
+  "plugins": [
+    "github:hepdevorg/hep-plugin#main::path:opencode/hep-qa"
+  ]
+}

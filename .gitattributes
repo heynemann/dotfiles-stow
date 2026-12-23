@@ -1,0 +1,4 @@
+# Codex and Pi keep local state in their settings files. `make` sets these
+# filters up before it links the files (bin/ai-config).
+codex/.codex/*.toml filter=codex-settings
+pi/.pi/agent/settings.json filter=pi-settings

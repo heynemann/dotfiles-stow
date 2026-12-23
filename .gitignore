@@ -73,3 +73,47 @@ omp/.omp/profiles/*/plugins
 omp/.omp/profiles/*/puppeteer
 omp/.omp/profiles/*/run
 omp/.omp/profiles/*/agent/secret-placeholder.key
+
+# AI CLIS (claude, codex, opencode, pi). Their folders hold sign-ins, history
+# and caches, and this repository is public: everything is ignored except what
+# is listed here.
+/claude/.claude/*
+!/claude/.claude/settings.json
+!/claude/.claude/CLAUDE.md
+!/claude/.claude/keybindings.json
+!/claude/.claude/agents
+!/claude/.claude/commands
+!/claude/.claude/hooks
+!/claude/.claude/output-styles
+!/claude/.claude/rules
+!/claude/.claude/skills
+
+/codex/.codex/*
+!/codex/.codex/config.toml
+!/codex/.codex/*.config.toml
+!/codex/.codex/AGENTS.md
+!/codex/.codex/prompts
+!/codex/.codex/skills
+/codex/.codex/skills/.system
+
+/opencode/.config/opencode/*
+!/opencode/.config/opencode/opencode.json
+!/opencode/.config/opencode/tui.json
+!/opencode/.config/opencode/AGENTS.md
+!/opencode/.config/opencode/agents
+!/opencode/.config/opencode/commands
+!/opencode/.config/opencode/skills
+!/opencode/.config/opencode/themes
+
+/pi/.pi/*
+!/pi/.pi/agent
+/pi/.pi/agent/*
+!/pi/.pi/agent/settings.json
+!/pi/.pi/agent/AGENTS.md
+!/pi/.pi/agent/keybindings.json
+!/pi/.pi/agent/extensions
+!/pi/.pi/agent/prompts
+!/pi/.pi/agent/skills
+!/pi/.pi/agent/themes
+# Written on each computer by `hep install gateway`.
+/pi/.pi/agent/extensions/hepos-gateway-*

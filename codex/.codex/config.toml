@@ -1,0 +1,26 @@
+[marketplaces.hepos]
+source_type = "git"
+source = "https://github.com/hepdevorg/hep-plugin.git"
+
+[plugins."hep-qa@hepos"]
+enabled = true
+
+[model_providers.hep-qa-infra]
+base_url = "https://gw.llm.qa.hep.dev/v1"
+http_headers = { X-Harness-ID = "codex" }
+model_catalog_url = "https://gw.llm.qa.hep.dev/v1/codex/models"
+name = "hepos Gateway (QA)"
+request_max_retries = 0
+stream_max_retries = 0
+wire_api = "responses"
+
+[model_providers.hep-qa-infra.gateway_oauth]
+authorization_url = "https://id.qa.hep.dev/oauth/authorize"
+client_id = "hepg-codex"
+credentials_store = "file"
+redirect_port = 43127
+resource = "hepg-data"
+scopes = ["openid", "profile", "email"]
+token_url = "https://id.qa.hep.dev/oauth/token"
+
+[tui]
