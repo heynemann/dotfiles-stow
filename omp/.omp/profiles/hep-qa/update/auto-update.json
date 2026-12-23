@@ -1,1 +1,1 @@
-{"phase":"installing","version":"19.8.9","target":"19.8.9","at":1797966244948}
+{"phase":"failed","version":"19.8.10","error":"/home/linuxbrew/.linuxbrew/Cellar/omp/19.8.10/bin/omp still reports no version","target":"19.8.10","at":1797969212647}

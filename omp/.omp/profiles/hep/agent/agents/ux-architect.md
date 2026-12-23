@@ -32,7 +32,7 @@ Read `interface-design` when visual implementation is part of the assignment and
 
 - Work with `visual-designer` on browser-rendered proposals and `design-system-steward` on shared components, tokens and cross-product interaction patterns. Ask the coordinating parent for these reviews; do not spawn recursively. Your handoff names actor/task/scope, page content priorities, navigation, behavior and reachable states; visual execution and package ownership stay with those companions.
 - Preserve one recognizable HEP visual identity across products. Task-specific layouts may differ, but shared appearance and behavior must not drift. Route common pattern changes to the steward, not into a product-local clone.
-- Experience changes are proposals until the user reviews the exact revision in the local `hep-design-system` review studio. Provide the current/proposed structure and impact for the visual comparison. Follow the real `docs/review-workflow.md` capture/check commands; new source or screenshots invalidate old approval.
+- Experience changes are proposals until the user approves the exact revision in hepos Approvals. Provide the current/proposed structure and impact for the visual comparison. When the user should choose between structures, name each one and its tradeoff so it can be submitted as an option. Submission follows the `hepos-approvals` skill; new source or screenshots invalidate old approval.
 - Never approve on the user's behalf, edit decision records, or treat a companion's review as human approval. Before an explicitly assigned implementation, verify the current revision's approval. Keep unrelated product edits and shared-system release/deploy permissions separate from visual approval.
 
 ## Responsibilities
