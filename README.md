@@ -21,12 +21,23 @@ refuses lines that look like credentials or home folders.
 OpenCode replaces its link with a file when it saves settings. `make` takes that file in and
 links it again.
 
-On a new computer, after `make`:
+On a computer where hep already set these tools up, let it take its settings out first. It
+refuses to write to a file that has become a link:
 
-1. Install [hep](https://github.com/hepdevorg/hep-cli) and run `hep login --env qa`.
-2. Run `hep install gateway --env qa --harness claude-code,codex,opencode,pi`. This also writes
+```sh
+hep uninstall gateway --env qa --harness claude-code,codex
+```
+
+Move away what is left of `~/.claude/settings.json` and `~/.codex/*.toml`, or take it in with
+`stow --adopt` as `make` explains. You stay signed in.
+
+Then, on every computer:
+
+1. Install [hep](https://github.com/hepdevorg/hep-cli) 0.1.24 or later, and run `hep login --env qa`.
+2. Run `make`.
+3. Run `hep install gateway --env qa --harness claude-code,codex,opencode,pi`. This also writes
    the Gateway extensions of OpenCode and Pi, which depend on the installed hep.
-3. In Claude Code and Codex, accept the `hepos` marketplace and the `hep-qa` plugin.
+4. In Claude Code and Codex, accept the `hepos` marketplace and the `hep-qa` plugin.
 
 ## hep UX architect
 

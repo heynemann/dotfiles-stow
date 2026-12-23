@@ -18,6 +18,7 @@ wire_api = "responses"
 authorization_url = "https://id.qa.hep.dev/oauth/authorize"
 client_id = "hepg-codex"
 credentials_store = "file"
+device_authorization_url = "https://id.qa.hep.dev/oauth/device_authorization"
 redirect_port = 43127
 resource = "hepg-data"
 scopes = ["openid", "profile", "email"]
