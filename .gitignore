@@ -27,6 +27,7 @@ omp/.omp/agent/predict
 omp/.omp/agent/sessions
 omp/.omp/agent/terminal-sessions
 omp/.omp/chrome-libs
+omp/.omp/credential-key.lock
 omp/.omp/debug
 omp/.omp/gpu_cache.json
 omp/.omp/install-id
@@ -58,6 +59,7 @@ omp/.omp/profiles/*/agent/predict
 omp/.omp/profiles/*/agent/sessions
 omp/.omp/profiles/*/agent/terminal-sessions
 omp/.omp/profiles/*/chrome-libs
+omp/.omp/profiles/*/credential-key.lock
 omp/.omp/profiles/*/debug
 omp/.omp/profiles/*/gpu_cache.json
 omp/.omp/profiles/*/install-id
@@ -67,3 +69,4 @@ omp/.omp/profiles/*/paperclip
 omp/.omp/profiles/*/plugins
 omp/.omp/profiles/*/puppeteer
 omp/.omp/profiles/*/run
+omp/.omp/profiles/*/agent/secret-placeholder.key

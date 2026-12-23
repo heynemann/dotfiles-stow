@@ -6,7 +6,7 @@
 .*\.db\..*
 .*\.db-(shm|wal)
 
-\.omp/(profiles/[^/]+/)?(browser-profiles|cache|chrome-libs|gpu_cache\.json|install-id|logs|natives|paperclip|plugins|puppeteer|run)
+\.omp/(profiles/[^/]+/)?(browser-profiles|cache|chrome-libs|credential-key\.lock|gpu_cache\.json|install-id|logs|natives|paperclip|plugins|puppeteer|run)
 \.omp/(profiles/[^/]+/)?agent/(blobs|cache|custom-session-files|hypa-pi\.json|last-changelog-version|predict|sessions|terminal-sessions)
 
 # Absolute symlinks into ~/.paperclip (stow refuses absolute links).
