@@ -1,19 +1,23 @@
-# Platform-specific: WSL2 opens things through Windows, native Linux via xdg-open
+# Platform-specific: WSL2 opens things through Windows, native Linux via xdg-open,
+# macOS ships its own open/pbcopy/pbpaste
 if [[ -n $WSL_DISTRO_NAME || -e /proc/sys/fs/binfmt_misc/WSLInterop ]]; then
   # Real executables (not aliases) so programs that spawn xdg-open/wslview/$BROWSER work too
   export PATH="$HOME/.config/zsh/wsl-bin:$PATH"
   export BROWSER=xdg-open
 fi
-alias open='xdg-open'
 alias ls="ls --color"
 
-# Copy/paste: Wayland (Omarchy, WSLg with wl-clipboard) or X11
-if [[ -n $WAYLAND_DISPLAY ]] && (( $+commands[wl-copy] )); then
-  alias pbcopy='wl-copy'
-  alias pbpaste='wl-paste'
-else
-  alias pbcopy='xclip -selection clipboard'
-  alias pbpaste='xclip -selection clipboard -o'
+if [[ $OSTYPE != darwin* ]]; then
+  alias open='xdg-open'
+
+  # Copy/paste: Wayland (Omarchy, WSLg with wl-clipboard) or X11
+  if [[ -n $WAYLAND_DISPLAY ]] && (( $+commands[wl-copy] )); then
+    alias pbcopy='wl-copy'
+    alias pbpaste='wl-paste'
+  else
+    alias pbcopy='xclip -selection clipboard'
+    alias pbpaste='xclip -selection clipboard -o'
+  fi
 fi
 
 # Git
@@ -161,7 +165,7 @@ alias gonuke="go clean -i -r -cache -modcache -testcache -fuzzcache"
 alias vim="nvim"
 
 # Omp
-export PATH="/home/heynemann/.bun/bin:$PATH"
+export PATH="$HOME/.bun/bin:$PATH"
 alias ompu="brew update && brew upgrade omp && omp plugin marketplace update heynemann && omp plugin upgrade base@heynemann"
 
 ompp() {

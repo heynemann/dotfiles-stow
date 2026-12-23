@@ -15,17 +15,26 @@ bindkey -v
 
 export ZSH_CFG="$HOME/.config/zsh"
 
-zstyle :compinstall filename '/home/heynemann/.zshrc'
+zstyle :compinstall filename "$HOME/.zshrc"
 
 export PATH="$ZSH_CFG/bin:$PATH"
 export PATH="$HOME/.bin:$PATH"
 export PATH="$HOME/.local/bin:$PATH"
 
-if [ -f "/home/linuxbrew/.linuxbrew/bin/brew" ]; then
-  export PATH="/home/linuxbrew/.linuxbrew/bin:$PATH"
-  export PATH="/home/linuxbrew/.linuxbrew/sbin:$PATH"
-  eval $(/home/linuxbrew/.linuxbrew/bin/brew shellenv)
-fi
+case "$OSTYPE" in
+  darwin*)
+    if [ -x "/opt/homebrew/bin/brew" ]; then
+      eval "$(/opt/homebrew/bin/brew shellenv zsh)"
+    fi
+    ;;
+  linux*) # includes WSL
+    if [ -f "/home/linuxbrew/.linuxbrew/bin/brew" ]; then
+      export PATH="/home/linuxbrew/.linuxbrew/bin:$PATH"
+      export PATH="/home/linuxbrew/.linuxbrew/sbin:$PATH"
+      eval $(/home/linuxbrew/.linuxbrew/bin/brew shellenv)
+    fi
+    ;;
+esac
 
 if [ -f "$HOME/.local.zsh" ]; then
   source "$HOME/.local.zsh"
@@ -48,8 +57,8 @@ source "$ZSH_CFG/includes/general.zsh"
 
 source "$ZSH_CFG/includes/starship.zsh"
 
-export PATH="/home/heynemann/.stripe/bin:$PATH"
+export PATH="$HOME/.stripe/bin:$PATH"
 
 
 # Added by Antigravity CLI installer
-export PATH="/home/heynemann/.local/bin:$PATH"
+export PATH="$HOME/.local/bin:$PATH"
