@@ -1,3 +1,6 @@
+# Credentials: never track, in any package or profile
+auth.json
+
 nvim/.config/nvim/lazy-lock.json
 zsh/.config/zsh/includes/.zsh_plugins.zsh
 zsh/.config/zsh/.zsh_history
