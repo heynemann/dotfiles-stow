@@ -165,8 +165,16 @@ need bun    'mise install bun'
 need node   'mise install node'
 need go     'mise install go'
 need python 'mise install python'
+need ruby   'mise install ruby'
 need dotnet 'mise install dotnet'
 need rustc  'mise install rust'
+
+# nvim-treesitter compiles its parsers with this CLI.
+need tree-sitter \
+  'brew install tree-sitter-cli' \
+  'sudo pacman -S --needed --noconfirm tree-sitter-cli' \
+  'npm install -g tree-sitter-cli' \
+  'mise exec node -- npm install -g tree-sitter-cli'
 
 need gh \
   'brew install gh' \
