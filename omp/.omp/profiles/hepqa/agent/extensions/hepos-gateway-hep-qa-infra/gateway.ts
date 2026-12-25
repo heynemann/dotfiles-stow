@@ -21,7 +21,7 @@ import { fileURLToPath } from "node:url";
 
 export type Harness = "omp" | "pi" | "opencode";
 
-/** profile.json, written by `hep install gateway` next to the entry. */
+/** profile.json, written by `hep install` next to the entry. */
 export type Profile = {
   readonly harness: Harness;
   readonly provider: string;
@@ -114,6 +114,7 @@ export type Claims = {
   readonly wid?: string;
   readonly client_id?: string;
   readonly sid?: string;
+  readonly email?: string;
   readonly exp?: number;
 };
 
@@ -165,7 +166,8 @@ export type Gateway = {
   startBrowserLogin(signal?: AbortSignal): Promise<BrowserLogin>;
   startDeviceLogin(signal?: AbortSignal): Promise<DeviceLogin>;
   refresh(refreshToken: string, signal?: AbortSignal): Promise<Tokens>;
-  revoke(refreshToken: string, signal?: AbortSignal): Promise<void>;
+  /** Ends the sign-in at the issuer, and records in status_file that the harness holds none, unless record is false. */
+  revoke(refreshToken: string, signal?: AbortSignal, record?: boolean): Promise<void>;
   /** Lists the models; status_file then names reader, the harness version that keeps the list, for listDue. */
   models(accessToken: string, signal?: AbortSignal, reader?: string): Promise<GatewayModel[]>;
   /**
@@ -232,7 +234,7 @@ export function loadProfile(url: URL): Profile {
   try {
     raw = JSON.parse(readFileSync(fileURLToPath(url), "utf8"));
   } catch {
-    throw new GatewayError("config", "hepos Gateway: profile.json is missing or invalid; run hep install gateway again");
+    throw new GatewayError("config", "hepos Gateway: profile.json is missing or invalid; run hep install again");
   }
 
   return checkProfile(raw);
@@ -241,7 +243,7 @@ export function loadProfile(url: URL): Profile {
 /** Checks a parsed profile.json. */
 export function checkProfile(raw: unknown): Profile {
   const invalid = (field: string) =>
-    new GatewayError("config", `hepos Gateway: profile.json has an invalid ${field}; run hep install gateway again`);
+    new GatewayError("config", `hepos Gateway: profile.json has an invalid ${field}; run hep install again`);
 
   if (!isRecord(raw)) throw invalid("document");
 
@@ -330,6 +332,7 @@ export function decodeClaims(token: string): Claims {
       wid: text("wid"),
       client_id: text("client_id"),
       sid: text("sid"),
+      email: text("email"),
       exp: typeof payload.exp === "number" && Number.isFinite(payload.exp) ? payload.exp : undefined,
     };
   } catch {

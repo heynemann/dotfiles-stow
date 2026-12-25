@@ -5,14 +5,20 @@
     "ANTHROPIC_CUSTOM_HEADERS": "X-Harness-ID: claude-code",
     "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
     "CLAUDE_CODE_API_KEY_HELPER_TTL_MS": "600000",
-    "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-5.5",
-    "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-opus-5.5",
-    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "claude-opus-5.5",
-    "ANTHROPIC_DEFAULT_MODEL": "claude-opus-5.5",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "anthropic/claude-opus-5-6",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "anthropic/claude-sonnet-5-6",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "anthropic/claude-sonnet-5-6",
+    "ANTHROPIC_DEFAULT_MODEL": "anthropic/claude-sonnet-5-6",
     "CLAUDE_CODE_MAX_CONTEXT_TOKENS": "524288"
   },
   "modelPicker": {
     "options": [
+      {
+        "model": "claude-opus-5.5",
+        "label": "Claude Opus 5.5",
+        "description": "hepos Gateway (QA)",
+        "behavesAs": "claude-opus-5-5"
+      },
       {
         "model": "deepseek-v4-pro-0813",
         "label": "DeepSeek: DeepSeek V4 Pro 0813",
@@ -20,7 +26,7 @@
       },
       {
         "model": "gemini-4-neon",
-        "label": "Gemini 4 Neon",
+        "label": "Gemini Neon",
         "description": "hepos Gateway (QA)"
       },
       {
@@ -30,12 +36,17 @@
       },
       {
         "model": "gpt-6.2-sol",
-        "label": "GPT-6.2-Sol",
+        "label": "GPT-6.2 Sol",
         "description": "hepos Gateway (QA)"
       },
       {
         "model": "hep/virtual/implementation",
         "label": "implementation",
+        "description": "hepos Gateway (QA)"
+      },
+      {
+        "model": "hep/virtual/openai-coding",
+        "label": "openai-coding",
         "description": "hepos Gateway (QA)"
       },
       {
@@ -45,7 +56,17 @@
       },
       {
         "model": "openai/gpt-6.1-sol",
-        "label": "GPT-6.1-Sol",
+        "label": "GPT-6.1 Sol",
+        "description": "hepos Gateway (QA)"
+      },
+      {
+        "model": "openai/gpt-6.2-astra",
+        "label": "GPT-6.2 Astra",
+        "description": "hepos Gateway (QA)"
+      },
+      {
+        "model": "openai/gpt-6.3-astra",
+        "label": "GPT-6.3 Astra",
         "description": "hepos Gateway (QA)"
       }
     ],
@@ -54,14 +75,23 @@
   "enabledPlugins": {
     "hep-qa@hepos": true
   },
+  "theme": "auto",
   "extraKnownMarketplaces": {
     "hepos": {
       "source": {
         "source": "github",
-        "repo": "hepdevorg/hep-plugin"
+        "repo": "hepdevorg/hep-plugins"
       },
       "autoUpdate": true
     }
   },
-  "theme": "auto"
+  "permissions": {
+    "allow": [
+      "mcp__plugin_hep-qa_hepm__brain_recall",
+      "mcp__plugin_hep-qa_hepm__brain_search",
+      "mcp__plugin_hep-qa_hepm__brain_related",
+      "mcp__plugin_hep-qa_hepm__brain_get",
+      "Bash(hep brain recall --env qa *)"
+    ]
+  }
 }

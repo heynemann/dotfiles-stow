@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "marketplaces": [
+    {
+      "name": "hepos",
+      "sourceType": "github",
+      "sourceUri": "hepdevorg/hep-plugins",
+      "catalogPath": "/home/heynemann/.omp/profiles/coinbase-trading/plugins/cache/marketplaces/hepos/marketplace.json",
+      "addedAt": "2026-12-25T21:24:34.300Z",
+      "updatedAt": "2026-12-25T21:24:34.300Z"
+    }
+  ]
+}

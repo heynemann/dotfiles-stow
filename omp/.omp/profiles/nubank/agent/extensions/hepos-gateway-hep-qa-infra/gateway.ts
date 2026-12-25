@@ -21,8 +21,8 @@ import { fileURLToPath } from "node:url";
 
 export type Harness = "omp" | "pi" | "opencode";
 
-/** profile.json, written by `hep install gateway` next to the entry. */
-export interface Profile {
+/** profile.json, written by `hep install` next to the entry. */
+export type Profile = {
   readonly harness: Harness;
   readonly provider: string;
   readonly name: string;
@@ -30,7 +30,7 @@ export interface Profile {
   readonly issuer: string;
   readonly client_id: string;
   readonly status_file?: string;
-}
+};
 
 /**
  * Harness credentials: `expires` is when the access token expires, in epoch
@@ -44,7 +44,7 @@ export type Tokens = {
 };
 
 /** A started device authorization, shown to the person while it polls. */
-export interface DeviceLogin {
+export type DeviceLogin = {
   readonly userCode: string;
   readonly verificationUri: string;
   readonly verificationUriComplete?: string;
@@ -52,14 +52,14 @@ export interface DeviceLogin {
   readonly intervalSeconds: number;
   /** Polls the token endpoint until the person approves, denies or the code expires. */
   complete(signal?: AbortSignal): Promise<Tokens>;
-}
+};
 
 /**
  * A started browser sign-in: the person opens `url`, signs in and approves,
  * and the issuer redirects the browser to `redirectUri`, a callback this
  * module serves on 127.0.0.1 until the sign-in ends.
  */
-export interface BrowserLogin {
+export type BrowserLogin = {
   /** The authorization URL to open in the browser. */
   readonly url: string;
   /** The loopback callback, `http://127.0.0.1:<port>/callback`. */
@@ -74,10 +74,26 @@ export interface BrowserLogin {
    * the browser cannot reach the callback; it must carry this sign-in's state.
    */
   submit(redirectUrl: string): void;
-}
+};
+
+/** USD per million tokens, in the shape omp and Pi price a model. */
+export type ModelCost = {
+  readonly input: number;
+  readonly output: number;
+  readonly cacheRead: number;
+  readonly cacheWrite: number;
+};
+
+/** What the gateway says a model accepts and costs; an absent fact is unknown. */
+export type ModelFacts = {
+  /** Whether the model reads images. */
+  readonly images?: boolean;
+  readonly maxOutputTokens?: number;
+  readonly cost?: ModelCost;
+};
 
 /** One harness model: a slug or a row in no slug (owner decision D6). */
-export interface GatewayModel {
+export type GatewayModel = ModelFacts & {
   readonly id: string;
   readonly name: string;
   readonly contextLength?: number;
@@ -90,16 +106,17 @@ export interface GatewayModel {
   readonly wire: "anthropic-messages" | "openai-completions";
   /** Whether the model offers a reasoning level other than `none`. */
   readonly reasoning: boolean;
-}
+};
 
 /** Claims read from the access token for display only (never verified here). */
-export interface Claims {
+export type Claims = {
   readonly sub?: string;
   readonly wid?: string;
   readonly client_id?: string;
   readonly sid?: string;
+  readonly email?: string;
   readonly exp?: number;
-}
+};
 
 export type GatewayErrorCode =
   | "config"
@@ -110,7 +127,8 @@ export type GatewayErrorCode =
   | "expired"
   | "cancelled"
   | "signed_out"
-  | "unauthorized";
+  | "unauthorized"
+  | "forbidden";
 
 /** Every failure of this module. Messages hold no token or response body. */
 export class GatewayError extends Error {
@@ -123,7 +141,7 @@ export class GatewayError extends Error {
   }
 }
 
-export interface GatewayOptions {
+export type GatewayOptions = {
   readonly fetch?: typeof fetch;
   readonly now?: () => number;
   readonly sleep?: (ms: number, signal?: AbortSignal) => Promise<void>;
@@ -133,9 +151,9 @@ export interface GatewayOptions {
   readonly platform?: string;
   /** How long a browser sign-in waits for its callback (default five minutes). */
   readonly browserTimeoutMs?: number;
-}
+};
 
-export interface Gateway {
+export type Gateway = {
   readonly profile: Profile;
   /** OpenAI base URL, `<gateway>/v1`. */
   readonly openaiBaseUrl: string;
@@ -148,8 +166,20 @@ export interface Gateway {
   startBrowserLogin(signal?: AbortSignal): Promise<BrowserLogin>;
   startDeviceLogin(signal?: AbortSignal): Promise<DeviceLogin>;
   refresh(refreshToken: string, signal?: AbortSignal): Promise<Tokens>;
-  revoke(refreshToken: string, signal?: AbortSignal): Promise<void>;
-  models(accessToken: string, signal?: AbortSignal): Promise<GatewayModel[]>;
+  /** Ends the sign-in at the issuer, and records in status_file that the harness holds none, unless record is false. */
+  revoke(refreshToken: string, signal?: AbortSignal, record?: boolean): Promise<void>;
+  /** Lists the models; status_file then names reader, the harness version that keeps the list, for listDue. */
+  models(accessToken: string, signal?: AbortSignal, reader?: string): Promise<GatewayModel[]>;
+  /**
+   * Whether reader's saved list is to be fetched again: it is old, or an older
+   * hep saved it, which read less from a listing. A listing that just failed
+   * is not repeated for a few minutes, unless retryFailed.
+   */
+  listDue(reader: string, retryFailed?: boolean): Promise<boolean>;
+  /** Records that reader's list could not be fetched, for a failure before the gateway was asked. */
+  listFailed(reader: string, message: string): Promise<void>;
+  /** Whether reader's saved list priced the model at zero, rather than not at all. */
+  listedFree(reader: string, id: string): Promise<boolean>;
   /** Records in status_file who the access token signs in (a harness switched accounts). */
   signedIn(accessToken: string): Promise<void>;
   /** Records in status_file that the harness holds no sign-in; nothing is revoked. */
@@ -158,7 +188,7 @@ export interface Gateway {
   statusWritten(): Promise<void>;
   /** hostTokens on this gateway's clock. */
   hostTokens(tokens: Tokens, hostSkewMs: number, pastExpiry?: boolean): Tokens;
-}
+};
 
 const deviceGrant = "urn:ietf:params:oauth:grant-type:device_code";
 const callbackPath = "/callback";
@@ -168,6 +198,16 @@ const resource = "hepg-data";
 const requestTimeoutMs = 15_000;
 const tokenBodyLimit = 64 << 10;
 const modelBodyLimit = 8 << 20;
+// What modelFacts reads from a listing. Raise it when it reads more, so that a
+// list a harness saved through an older hep is fetched again after an upgrade.
+const listVersion = 1;
+const listMaxAgeMs = 7_200_000;
+const listRetryMs = 300_000;
+/** Why a list a harness stopped waiting for is not current. */
+export const listLate = "hepos Gateway: the model list did not arrive in time";
+// Free models the status file names at most.
+const maxListedFree = 200;
+const listWaitMs = 5_000;
 // The issuer's polling interval is held to [1 s, 60 s] and an access token's
 // lifetime to at most an hour.
 const minIntervalSeconds = 1;
@@ -183,6 +223,9 @@ const harnesses: readonly Harness[] = ["omp", "pi", "opencode"];
 /** The model IDs a harness configuration can hold (hep's Go validModelID). */
 export const validModelID = /^[A-Za-z0-9._:/@+-]{1,128}$/;
 const oauthErrorCode = /^[a-z_]{1,64}$/;
+// Far above any real model: a larger number is a broken listing, not a fact.
+const maxOutputTokens = 100_000_000;
+const maxUSDPerMillion = 10_000;
 
 /** Reads and checks profile.json; `url` is normally `new URL("./profile.json", import.meta.url)`. */
 export function loadProfile(url: URL): Profile {
@@ -191,7 +234,7 @@ export function loadProfile(url: URL): Profile {
   try {
     raw = JSON.parse(readFileSync(fileURLToPath(url), "utf8"));
   } catch {
-    throw new GatewayError("config", "hepos Gateway: profile.json is missing or invalid; run hep install gateway again");
+    throw new GatewayError("config", "hepos Gateway: profile.json is missing or invalid; run hep install again");
   }
 
   return checkProfile(raw);
@@ -200,7 +243,7 @@ export function loadProfile(url: URL): Profile {
 /** Checks a parsed profile.json. */
 export function checkProfile(raw: unknown): Profile {
   const invalid = (field: string) =>
-    new GatewayError("config", `hepos Gateway: profile.json has an invalid ${field}; run hep install gateway again`);
+    new GatewayError("config", `hepos Gateway: profile.json has an invalid ${field}; run hep install again`);
 
   if (!isRecord(raw)) throw invalid("document");
 
@@ -289,6 +332,7 @@ export function decodeClaims(token: string): Claims {
       wid: text("wid"),
       client_id: text("client_id"),
       sid: text("sid"),
+      email: text("email"),
       exp: typeof payload.exp === "number" && Number.isFinite(payload.exp) ? payload.exp : undefined,
     };
   } catch {
@@ -308,11 +352,7 @@ export function deviceName(name: string): string {
  * claude- or anthropic/); otherwise OpenAI Chat Completions. A Claude model
  * served only through an OpenAI wire (OpenRouter's ["openai"]) stays on Chat.
  */
-export function modelWire(
-  id: string,
-  endpointTypes: readonly string[],
-  ownedBy: string | undefined,
-): GatewayModel["wire"] {
+export function modelWire(id: string, endpointTypes: readonly string[], ownedBy: string | undefined): GatewayModel["wire"] {
   if (endpointTypes.includes("anthropic")) return "anthropic-messages";
 
   if (endpointTypes.length === 0 && (ownedBy === "anthropic" || id.startsWith("claude-") || id.startsWith("anthropic/"))) {
@@ -322,7 +362,37 @@ export function modelWire(
   return "openai-completions";
 }
 
-interface ListedModel {
+/**
+ * How a Claude model thinks, by the family and version in its ID (undefined
+ * for any other model): opus45 takes a budget with an effort; the other
+ * manual models (3.7, 4.x before 4.6) take a budget only; `always` models
+ * refuse disabled thinking. The rule is OpenCode 2.1.3's
+ * (packages/core/src/variant.ts), on the gateway's model ID.
+ */
+export function claudeThinking(id: string): { major: number; opus45: boolean; manual: boolean; always: boolean } | undefined {
+  const familyFirst = /(?:claude-)?(opus|sonnet|haiku|fable|mythos)-(\d+)(?:[.-](\d+))?/i.exec(id);
+  const versionFirst = /claude-(\d+)(?:[.-](\d+))?-(opus|sonnet|haiku|fable|mythos)/i.exec(id);
+  const family = (familyFirst?.[1] ?? versionFirst?.[3])?.toLowerCase();
+  const preview = id.toLowerCase().includes("mythos-preview");
+
+  if (family === undefined && !preview) return undefined;
+
+  const major = Number(familyFirst?.[2] ?? versionFirst?.[1]);
+  const minor = Number(familyFirst?.[3] ?? versionFirst?.[2] ?? 0);
+
+  return {
+    major,
+    opus45: family === "opus" && major === 4 && minor === 5,
+    manual: (major === 3 && minor === 7) || (major === 4 && minor < 6),
+    always:
+      preview ||
+      family === "fable" ||
+      family === "mythos" ||
+      ((family === "opus" || family === "sonnet") && (major > 5 || (major === 5 && minor >= 5))),
+  };
+}
+
+type ListedModel = {
   readonly id: string;
   readonly modelSlug: string | null;
   readonly name: string;
@@ -334,6 +404,46 @@ interface ListedModel {
   readonly defaultLevel: string;
   readonly ownedBy: string;
   readonly contextLength: number;
+  readonly facts: ModelFacts;
+};
+
+// usdPerMillion reads a price in micros of a dollar per million tokens.
+function usdPerMillion(micros: unknown): number | undefined {
+  return typeof micros === "number" && Number.isSafeInteger(micros) && micros >= 0 && micros <= maxUSDPerMillion * 1e6
+    ? micros / 1e6
+    : undefined;
+}
+
+/**
+ * The model's price, or undefined unless every listed rate is valid USD. A
+ * cache rate the gateway leaves out counts as plain input: a cost cap then
+ * stops a run early rather than never.
+ */
+function modelCost(pricing: unknown): ModelCost | undefined {
+  if (!isRecord(pricing) || pricing.currency !== "USD") return undefined;
+
+  const input = usdPerMillion(pricing.input_micros_per_million);
+  const output = usdPerMillion(pricing.output_micros_per_million);
+  const cacheRead = usdPerMillion(pricing.cache_read_micros_per_million ?? pricing.input_micros_per_million);
+  const cacheWrite = usdPerMillion(pricing.cache_write_micros_per_million ?? pricing.input_micros_per_million);
+
+  return input === undefined || output === undefined || cacheRead === undefined || cacheWrite === undefined
+    ? undefined
+    : { input, output, cacheRead, cacheWrite };
+}
+
+/** The facts of one listed model; one that is missing or absurd is left out. */
+export function modelFacts(entry: Record<string, unknown>): ModelFacts {
+  const output = entry.max_output_tokens;
+  const cost = modelCost(entry.pricing);
+
+  return {
+    ...(Array.isArray(entry.input_modalities) ? { images: entry.input_modalities.includes("image") } : {}),
+    ...(typeof output === "number" && Number.isSafeInteger(output) && output > 0 && output <= maxOutputTokens
+      ? { maxOutputTokens: output }
+      : {}),
+    ...(cost ? { cost } : {}),
+  };
 }
 
 function strings(value: unknown): string[] {
@@ -360,8 +470,8 @@ function listed(entry: Record<string, unknown>): ListedModel {
     reasoningLevels: strings(entry.supported_reasoning_levels),
     defaultLevel: text("default_reasoning_level"),
     ownedBy: text("owned_by") || text("maker"),
-    contextLength:
-      typeof contextLength === "number" && Number.isSafeInteger(contextLength) && contextLength > 0 ? contextLength : 0,
+    contextLength: typeof contextLength === "number" && Number.isSafeInteger(contextLength) && contextLength > 0 ? contextLength : 0,
+    facts: modelFacts(entry),
   };
 }
 
@@ -399,12 +509,13 @@ export function harnessView(data: readonly unknown[]): { models: GatewayModel[];
       kept.push({
         id: entry.id,
         name: entry.displayName,
-        contextLength: row?.contextLength || undefined,
+        contextLength: row && row.contextLength > 0 ? row.contextLength : undefined,
         endpointTypes: row?.endpointTypes ?? [],
         reasoningLevels: row?.reasoningLevels ?? [],
-        defaultReasoningLevel: row?.defaultLevel || undefined,
+        defaultReasoningLevel: row && row.defaultLevel !== "" ? row.defaultLevel : undefined,
         // The maker is the member row's, else the slug's.
-        ownedBy: row?.ownedBy || entry.ownedBy || undefined,
+        ownedBy: (row && row.ownedBy !== "" ? row.ownedBy : entry.ownedBy) || undefined,
+        ...row?.facts,
       });
     } else if (entry.modelSlug === null && chats(entry)) {
       kept.push({
@@ -415,6 +526,7 @@ export function harnessView(data: readonly unknown[]): { models: GatewayModel[];
         reasoningLevels: entry.reasoningLevels,
         defaultReasoningLevel: entry.defaultLevel || undefined,
         ownedBy: entry.ownedBy || undefined,
+        ...entry.facts,
       });
     }
   }
@@ -441,13 +553,74 @@ export function harnessView(data: readonly unknown[]): { models: GatewayModel[];
   return { models, skipped };
 }
 
+/** A model list a harness is updating: when it is done, or the prompts stop waiting for it. */
+export type ListUpdate = { readonly done: Promise<void>; readonly settled: Promise<void>; finished(): boolean };
+
+/** Starts an update. Every prompt that waits for it shares one deadline, five seconds from now. */
+export function listUpdate(update: Promise<unknown>): ListUpdate {
+  // A failed update leaves the saved list in use.
+  let finished = false;
+  const finish = () => {
+    finished = true;
+  };
+  const done = update.then(finish, finish);
+
+  return {
+    done,
+    settled: Promise.race([done, new Promise<void>((resolve) => setTimeout(resolve, listWaitMs).unref())]),
+    finished: () => finished,
+  };
+}
+
+const accountOf = ({ sub, wid }: Claims) => JSON.stringify([sub, wid]);
+
+/** Whose models a token lists: its account and workspace. */
+export function listOwner(accessToken: string): string {
+  const claims = decodeClaims(accessToken);
+
+  return claims.sub === undefined ? accessToken : accountOf(claims);
+}
+
+/** The model of a session and the same model in the current list, compared by what a listing says about it. */
+export function sameFacts(used: SessionModel, listed: SessionModel): boolean {
+  const facts = ({ cost, maxTokens, input, reasoning, thinking }: SessionModel) =>
+    JSON.stringify([cost, maxTokens, input, reasoning, thinking]);
+
+  return facts(used) === facts(listed);
+}
+
+/** What omp's and Pi's models share. */
+type SessionModel = {
+  readonly cost: unknown;
+  readonly maxTokens?: unknown;
+  readonly input: unknown;
+  readonly reasoning?: unknown;
+  readonly thinking?: unknown;
+};
+
+// The output limit of a model whose own the gateway does not list.
+const unlistedOutputTokens = 16_384;
+/**
+ * The most output a harness asks for unless the person raises it there. A
+ * request's limit is also what it can cost: the gateway may charge a cancelled
+ * request its whole ceiling, and it sizes some Claude thinking budgets as a
+ * share of the limit. So a model's full 64,000 or 128,000 is not the default.
+ */
+const defaultOutputTokens = 32_000;
+
+/** The output limit an adapter gives its harness for model. */
+export function outputLimit(model: GatewayModel, contextWindow: number): number {
+  return Math.min(model.maxOutputTokens ?? unlistedOutputTokens, defaultOutputTokens, contextWindow);
+}
+
 /** The issuer's discovery document; each flow checks only the endpoints it uses. */
 type Discovery = Readonly<Record<string, unknown>>;
 
-interface Reply {
+type Reply = {
   readonly status: number;
+  readonly headers: Headers;
   readonly body: unknown;
-}
+};
 
 /** The hepos Gateway client for one installed profile. */
 export function createGateway(profile: Profile, options: GatewayOptions = {}): Gateway {
@@ -492,7 +665,7 @@ export function createGateway(profile: Profile, options: GatewayOptions = {}): G
       body = undefined;
     }
 
-    return { status: response.status, body };
+    return { status: response.status, headers: response.headers, body };
   }
 
   function post(url: URL, form: Record<string, string>, signal?: AbortSignal): Promise<Reply> {
@@ -522,7 +695,7 @@ export function createGateway(profile: Profile, options: GatewayOptions = {}): G
       const body = reply.body;
 
       if (reply.status !== 200 || !isRecord(body)) {
-        throw new GatewayError("http", `hepos Gateway: issuer discovery at ${profile.issuer} failed (HTTP ${reply.status})`);
+        throw new GatewayError("http", `hepos Gateway: issuer discovery at ${profile.issuer} failed (HTTP ${String(reply.status)})`);
       }
 
       return body;
@@ -536,11 +709,15 @@ export function createGateway(profile: Profile, options: GatewayOptions = {}): G
     if (signal === undefined) return discovered;
 
     const { promise, reject } = Promise.withResolvers<never>();
-    const abort = () => reject(cancelled());
+    const abort = () => {
+      reject(cancelled());
+    };
 
     signal.addEventListener("abort", abort, { once: true });
 
-    return Promise.race([discovered, promise]).finally(() => signal.removeEventListener("abort", abort));
+    return Promise.race([discovered, promise]).finally(() => {
+      signal.removeEventListener("abort", abort);
+    });
   }
 
   // endpoint is the discovered endpoint key, checked only by the flow that
@@ -562,7 +739,8 @@ export function createGateway(profile: Profile, options: GatewayOptions = {}): G
     let url: URL;
 
     try {
-      url = new URL(String(value));
+      if (typeof value !== "string") throw new TypeError(key);
+      url = new URL(value);
     } catch {
       throw refuse(`the issuer's ${key} is invalid`);
     }
@@ -590,7 +768,7 @@ export function createGateway(profile: Profile, options: GatewayOptions = {}): G
 
   // issue reads a token answer; record tells hep status who signed in,
   // except for a browser sign-in until the caller takes it (published).
-  async function issue(reply: Reply, previousRefresh?: string, record = true): Promise<Tokens> {
+  function issue(reply: Reply, previousRefresh?: string, record = true): Tokens {
     const body = isRecord(reply.body) ? reply.body : {};
     const access = body.access_token;
     const refresh = body.refresh_token ?? previousRefresh;
@@ -601,7 +779,7 @@ export function createGateway(profile: Profile, options: GatewayOptions = {}): G
       access === "" ||
       typeof refresh !== "string" ||
       refresh === "" ||
-      (tokenType !== undefined && String(tokenType).toLowerCase() !== "bearer")
+      (tokenType !== undefined && (typeof tokenType !== "string" || tokenType.toLowerCase() !== "bearer"))
     ) {
       throw new GatewayError("protocol", "hepos Gateway: the issuer's token answer is invalid");
     }
@@ -632,7 +810,7 @@ export function createGateway(profile: Profile, options: GatewayOptions = {}): G
     const code = isRecord(reply.body) ? reply.body.error : undefined;
     const named = typeof code === "string" && oauthErrorCode.test(code) ? `: ${code}` : "";
 
-    return new GatewayError("http", `hepos Gateway: ${action} failed (HTTP ${reply.status}${named})`);
+    return new GatewayError("http", `hepos Gateway: ${action} failed (HTTP ${String(reply.status)}${named})`);
   }
 
   return {
@@ -655,7 +833,7 @@ export function createGateway(profile: Profile, options: GatewayOptions = {}): G
       const lifetime = AbortSignal.timeout(options.browserTimeoutMs ?? browserTimeoutMs);
       const stopped = signal ? AbortSignal.any([signal, lifetime]) : lifetime;
       const callback = await listenLoopback(profile.name, stopped);
-      const redirectUri = `http://127.0.0.1:${callback.port}${callbackPath}`;
+      const redirectUri = `http://127.0.0.1:${String(callback.port)}${callbackPath}`;
       const url = new URL(authorization);
 
       for (const [name, value] of Object.entries({
@@ -692,10 +870,13 @@ export function createGateway(profile: Profile, options: GatewayOptions = {}): G
         // Once started, the exchange runs to its own timeout: cut short, the
         // issuer could still mint a sign-in nobody holds. One the caller no
         // longer waits for is revoked (discard).
-        const reply = await post(
-          token,
-          { grant_type: "authorization_code", code, redirect_uri: redirectUri, code_verifier: verifier, resource },
-        );
+        const reply = await post(token, {
+          grant_type: "authorization_code",
+          code,
+          redirect_uri: redirectUri,
+          code_verifier: verifier,
+          resource,
+        });
 
         if (reply.status !== 200) throw oauthFailure(reply, "browser sign-in");
 
@@ -719,7 +900,9 @@ export function createGateway(profile: Profile, options: GatewayOptions = {}): G
       return {
         url: url.href,
         redirectUri,
-        submit: (redirectUrl) => callback.submit(redirectUrl, redirectUri),
+        submit: (redirectUrl) => {
+          callback.submit(redirectUrl, redirectUri);
+        },
         async complete(completeSignal) {
           if (completeSignal === undefined) return result;
 
@@ -733,7 +916,9 @@ export function createGateway(profile: Profile, options: GatewayOptions = {}): G
 
           completeSignal.addEventListener("abort", abort, { once: true });
 
-          return Promise.race([result, promise]).finally(() => completeSignal.removeEventListener("abort", abort));
+          return Promise.race([result, promise]).finally(() => {
+            completeSignal.removeEventListener("abort", abort);
+          });
         },
       };
     },
@@ -745,11 +930,7 @@ export function createGateway(profile: Profile, options: GatewayOptions = {}): G
         signal,
       );
       const token = await tokenEndpoint(signal);
-      const reply = await post(
-        device,
-        { scope, resource, hep_device_name: deviceName(host()) },
-        signal,
-      );
+      const reply = await post(device, { scope, resource, hep_device_name: deviceName(host()) }, signal);
       const body = isRecord(reply.body) ? reply.body : {};
 
       if (reply.status !== 200) throw oauthFailure(reply, "device sign-in");
@@ -758,9 +939,7 @@ export function createGateway(profile: Profile, options: GatewayOptions = {}): G
       const userCode = body.user_code;
       const verificationUri = verificationURL(body.verification_uri, profile.issuer);
       const complete =
-        body.verification_uri_complete === undefined
-          ? undefined
-          : verificationURL(body.verification_uri_complete, profile.issuer);
+        body.verification_uri_complete === undefined ? undefined : verificationURL(body.verification_uri_complete, profile.issuer);
       const expiresIn = body.expires_in;
 
       if (
@@ -841,16 +1020,20 @@ export function createGateway(profile: Profile, options: GatewayOptions = {}): G
     },
 
     async refresh(refreshToken, signal) {
-      const reply = await post(
-        await tokenEndpoint(signal),
-        { grant_type: "refresh_token", refresh_token: refreshToken, resource },
-        signal,
-      );
+      // Whoever signs in while this renewal runs is the one hep status names.
+      const replaced = status.signInsSince();
+      const reply = await post(await tokenEndpoint(signal), { grant_type: "refresh_token", refresh_token: refreshToken, resource }, signal);
 
-      if (reply.status === 200) return issue(reply, refreshToken);
+      if (reply.status === 200) {
+        const tokens = issue(reply, refreshToken, false);
+
+        if (!replaced(decodeClaims(tokens.access))) published(tokens);
+
+        return tokens;
+      }
 
       if (isRecord(reply.body) && reply.body.error === "invalid_grant") {
-        await status.signedOut();
+        if (!replaced()) await status.signedOut();
 
         throw new GatewayError("signed_out", "hepos Gateway: the sign-in has ended; sign in again");
       }
@@ -872,7 +1055,15 @@ export function createGateway(profile: Profile, options: GatewayOptions = {}): G
 
     hostTokens: (tokens, hostSkewMs, pastExpiry) => hostTokens(tokens, hostSkewMs, now(), pastExpiry),
 
-    async models(accessToken, signal) {
+    listDue: (reader, retryFailed) => status.listDue(listReader(reader), retryFailed),
+
+    listFailed: (reader, message) => status.listFailed(listReader(reader), message),
+
+    listedFree: (reader, id) => status.listedFree(listReader(reader), id),
+
+    async models(accessToken, signal, reader) {
+      const observation = status.beginListing(decodeClaims(accessToken));
+      const named = reader === undefined ? {} : { reader: listReader(reader) };
       const url = new URL("/v1/models?view=harness", profile.gateway);
       let reply: Reply;
 
@@ -890,7 +1081,10 @@ export function createGateway(profile: Profile, options: GatewayOptions = {}): G
           signal,
         );
       } catch (error) {
-        await status.models(undefined, error instanceof GatewayError ? error.message : "model list failed");
+        // The harness stopped waiting for the list; nobody cancelled a sign-in.
+        const message = signal?.aborted ? listLate : (error as Error).message;
+
+        await status.models(observation, { error: message, ...named });
         throw error;
       }
 
@@ -899,21 +1093,32 @@ export function createGateway(profile: Profile, options: GatewayOptions = {}): G
       if (!Array.isArray(data)) {
         let failure: GatewayError;
 
-        if (reply.status === 401 || reply.status === 403) {
-          failure = new GatewayError("unauthorized", `hepos Gateway: ${profile.gateway} refused the sign-in (HTTP ${reply.status})`);
+        if (reply.status === 401) {
+          failure = new GatewayError("unauthorized", `hepos Gateway: ${profile.gateway} refused the sign-in (HTTP 401)`);
+        } else if (reply.status === 403) {
+          // A valid sign-in the gateway denies the list: a product activation or
+          // grant change may lift it without any credential change.
+          failure = new GatewayError("forbidden", `hepos Gateway: ${profile.gateway} denied the model list (HTTP 403)`);
         } else if (reply.status !== 200) {
-          failure = new GatewayError("http", `hepos Gateway: listing models at ${profile.gateway} failed (HTTP ${reply.status})`);
+          failure = new GatewayError("http", `hepos Gateway: listing models at ${profile.gateway} failed (HTTP ${String(reply.status)})`);
         } else {
           failure = new GatewayError("protocol", `hepos Gateway: ${profile.gateway} answered an invalid model list`);
         }
 
-        await status.models(undefined, failure.message);
+        await status.models(observation, { error: failure.message, ...named });
         throw failure;
       }
 
       const { models } = harnessView(data);
 
-      await status.models(models.length);
+      await status.models(observation, {
+        count: models.length,
+        workspace_id: workspaceID(reply.headers.get("Hep-Workspace-ID")),
+        ...named,
+        ...(reader === undefined
+          ? {}
+          : { free: models.flatMap(({ id, cost }) => (cost?.input === 0 && cost.output === 0 ? [id] : [])).slice(0, maxListedFree) }),
+      });
 
       return models;
     },
@@ -921,7 +1126,7 @@ export function createGateway(profile: Profile, options: GatewayOptions = {}): G
 }
 
 /** How a harness lets the person finish a browser sign-in by hand. */
-export interface BrowserFinish {
+export type BrowserFinish = {
   readonly signal?: AbortSignal;
   /**
    * Asks for the address the browser landed on, for a browser that cannot
@@ -930,7 +1135,7 @@ export interface BrowserFinish {
   readonly manual?: (signal: AbortSignal) => Promise<string>;
   /** Tells the person why a pasted address was not taken. */
   readonly report?: (message: string) => void;
-}
+};
 
 /**
  * Runs a started browser sign-in to its end: the callback, or an address
@@ -953,7 +1158,7 @@ export async function finishBrowserLogin(login: BrowserLogin, finish: BrowserFin
           return;
         }
 
-        if (stop.aborted) return;
+        if (aborted(stop)) return;
 
         try {
           login.submit(pasted);
@@ -990,21 +1195,17 @@ export function browserSignIn(env: Readonly<Record<string, string | undefined>>,
 }
 
 /** The loopback callback of one browser sign-in. */
-interface LoopbackCallback {
+type LoopbackCallback = {
   readonly port: number;
   /**
    * Resolves with redeem's result for the first callback (or pasted URL)
    * carrying state, then closes; rejects when the sign-in is stopped. Tokens
    * redeemed after the caller stopped waiting go to discard instead.
    */
-  wait(
-    state: string,
-    redeem: (query: URLSearchParams) => Promise<Tokens>,
-    discard: (tokens: Tokens) => Promise<void>,
-  ): Promise<Tokens>;
+  wait(state: string, redeem: (query: URLSearchParams) => Promise<Tokens>, discard: (tokens: Tokens) => Promise<void>): Promise<Tokens>;
   submit(redirectUrl: string, redirectUri: string): void;
   cancel(): void;
-}
+};
 
 // listenLoopback serves GET /callback on 127.0.0.1 at a port the system
 // picks. It answers only requests whose Host is that address and port (no DNS
@@ -1017,10 +1218,12 @@ async function listenLoopback(name: string, stopped: AbortSignal): Promise<Loopb
   if (stopped.aborted) throw cancelled();
 
   const server: Server = createServer();
-  const { promise: listening, resolve: ready, reject: failed } = Promise.withResolvers<void>();
+  const { promise: listening, resolve: ready, reject: failed } = Promise.withResolvers<undefined>();
 
   server.once("error", failed);
-  server.listen({ host: "127.0.0.1", port: 0, exclusive: true }, () => ready());
+  server.listen({ host: "127.0.0.1", port: 0, exclusive: true }, () => {
+    ready(undefined);
+  });
 
   try {
     await listening;
@@ -1029,7 +1232,7 @@ async function listenLoopback(name: string, stopped: AbortSignal): Promise<Loopb
   }
 
   // Stopped while binding: the abort listener below would never hear it.
-  if (stopped.aborted) {
+  if (aborted(stopped)) {
     server.close();
     throw stoppedError(stopped);
   }
@@ -1067,7 +1270,9 @@ async function listenLoopback(name: string, stopped: AbortSignal): Promise<Loopb
     reject(error);
   };
 
-  const stop = () => abandon(stoppedError(stopped));
+  const stop = () => {
+    abandon(stoppedError(stopped));
+  };
 
   stopped.addEventListener("abort", stop, { once: true });
 
@@ -1093,8 +1298,7 @@ async function listenLoopback(name: string, stopped: AbortSignal): Promise<Loopb
           resolve(tokens);
         },
         (error: unknown) => {
-          const failure =
-            error instanceof GatewayError ? error : new GatewayError("protocol", "hepos Gateway: browser sign-in failed");
+          const failure = error instanceof GatewayError ? error : new GatewayError("protocol", "hepos Gateway: browser sign-in failed");
 
           answer?.(false, `${failure.message}. Return to your terminal and sign in again.`);
           reject(failure);
@@ -1107,27 +1311,42 @@ async function listenLoopback(name: string, stopped: AbortSignal): Promise<Loopb
   };
 
   server.on("request", (request: IncomingMessage, response: ServerResponse) => {
-    const reply = (status: number, ok: boolean, message: string) => page(response, status, ok, name, message);
+    const reply = (status: number, ok: boolean, message: string) => {
+      page(response, status, ok, name, message);
+    };
 
-    if (request.headers.host !== `127.0.0.1:${port}`) return reply(400, false, "This address does not serve the sign-in.");
+    if (request.headers.host !== `127.0.0.1:${String(port)}`) {
+      reply(400, false, "This address does not serve the sign-in.");
+      return;
+    }
 
     let target: URL;
 
     try {
-      target = new URL(request.url ?? "/", `http://127.0.0.1:${port}`);
+      target = new URL(request.url ?? "/", `http://127.0.0.1:${String(port)}`);
     } catch {
-      return reply(400, false, "This address does not serve the sign-in.");
+      reply(400, false, "This address does not serve the sign-in.");
+      return;
     }
 
-    if (request.method !== "GET" || target.pathname !== callbackPath) return reply(404, false, "Not found.");
-    if (taken || closed) return reply(410, false, "This sign-in has already finished.");
+    if (request.method !== "GET" || target.pathname !== callbackPath) {
+      reply(404, false, "Not found.");
+      return;
+    }
+    if (taken || closed) {
+      reply(410, false, "This sign-in has already finished.");
+      return;
+    }
 
     // Another state is not this sign-in's: refused, and the sign-in waits on.
     if (expected === undefined || target.searchParams.get("state") !== expected) {
-      return reply(400, false, "This sign-in link is not the one your terminal started.");
+      reply(400, false, "This sign-in link is not the one your terminal started.");
+      return;
     }
 
-    take(target.searchParams, (ok, message) => reply(ok ? 200 : 400, ok, message));
+    take(target.searchParams, (ok, message) => {
+      reply(ok ? 200 : 400, ok, message);
+    });
   });
 
   return {
@@ -1159,15 +1378,16 @@ async function listenLoopback(name: string, stopped: AbortSignal): Promise<Loopb
 
       take(target.searchParams);
     },
-    cancel: () => abandon(cancelled()),
+    cancel: () => {
+      abandon(cancelled());
+    },
   };
 }
 
 // page answers the browser with a small self-contained page: no script, no
 // external resource, nothing cached, nothing sent onward.
 function page(response: ServerResponse, status: number, ok: boolean, name: string, message: string): void {
-  const escape = (text: string) =>
-    displayText(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const escape = (text: string) => displayText(text).replace(/[&<>"']/g, (c) => `&#${String(c.charCodeAt(0))};`);
   const title = ok ? `Signed in to ${name}` : `${name}: sign-in not completed`;
   const body =
     `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${escape(title)}</title>` +
@@ -1237,6 +1457,12 @@ function expired(): GatewayError {
   return new GatewayError("expired", "hepos Gateway: the sign-in code expired; sign in again");
 }
 
+// aborted reads a signal TypeScript has narrowed before an await: it keeps
+// that narrowing across the await, though the signal may abort meanwhile.
+function aborted(signal: AbortSignal): boolean {
+  return signal.aborted;
+}
+
 // stoppedError is why a browser sign-in's signal stopped it: its time limit or a cancellation.
 function stoppedError(stopped: AbortSignal): GatewayError {
   return stopped.reason instanceof DOMException && stopped.reason.name === "TimeoutError" ? timedOut() : cancelled();
@@ -1249,7 +1475,7 @@ function timedOut(): GatewayError {
 async function readLimited(response: Response, limit: number): Promise<string> {
   if (response.body === null) return "";
 
-  const reader = response.body.getReader();
+  const reader = (response.body as ReadableStream<Uint8Array>).getReader();
   const chunks: Uint8Array[] = [];
   let size = 0;
 
@@ -1271,7 +1497,7 @@ async function readLimited(response: Response, limit: number): Promise<string> {
 }
 
 /** status_file content: never a token (hep status reads it). */
-export interface Status {
+export type Status = {
   readonly version: 1;
   readonly signed_in: boolean;
   readonly subject: string | null;
@@ -1280,8 +1506,36 @@ export interface Status {
   readonly session_expires_hint: null;
   readonly access_expires_at: string | null;
   readonly updated_at: string;
-  readonly models: { readonly ok: boolean; readonly count: number; readonly checked_at: string; readonly error?: string } | null;
+  readonly models: {
+    readonly ok: boolean;
+    readonly count: number;
+    readonly checked_at: string;
+    readonly error?: string;
+    /** The workspace the Gateway admitted for this listing, never the token's display hint. */
+    readonly workspace_id?: string;
+    /** Who keeps this list and how it was read (see listReader). */
+    readonly reader?: string;
+    /** The models listed at a price of zero; the harness's own list cannot tell them from unpriced ones. */
+    readonly free?: readonly string[];
+  } | null;
+};
+
+const listReader = (reader: string) => displayText(`${reader} list ${String(listVersion)}`);
+
+function workspaceID(value: unknown): string | undefined {
+  return typeof value === "string" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value) &&
+    value !== "00000000-0000-0000-0000-000000000000"
+    ? value.toLowerCase()
+    : undefined;
 }
+
+/** One model listing: this process's request count when it started, and whose sign-in it ran on. */
+type Listing = {
+  readonly generation: number;
+  readonly subject: string | null;
+  readonly workspace: string | null;
+};
 
 // StatusFile writes profile.status_file (when set): directory mode 0700, file
 // mode 0600, replaced atomically. Writes are chained so each one merges the
@@ -1290,6 +1544,9 @@ class StatusFile {
   private readonly profile: Profile;
   private readonly now: () => number;
   private chain: Promise<void> = Promise.resolve();
+  private generation = 0;
+  private signIns = 0;
+  private account: string | undefined;
 
   constructor(profile: Profile, now: () => number) {
     this.profile = profile;
@@ -1300,17 +1557,64 @@ class StatusFile {
     return this.chain;
   }
 
+  /** Tells later whether another account than claims' has signed in through this process since now. */
+  signInsSince(): (claims?: Claims) => boolean {
+    const before = this.signIns;
+
+    return (claims) => this.signIns !== before && (claims === undefined || accountOf(claims) !== this.account);
+  }
+
+  // listed is reader's last result, and how long ago it was, when the file has one.
+  private async listed(reader: string) {
+    const file = this.profile.status_file;
+    const models = file === undefined ? null : (await this.read(file)).models;
+    if (models?.reader !== reader) return undefined;
+
+    const age = this.now() - Date.parse(models.checked_at);
+
+    return age >= 0 ? { ...models, age } : undefined;
+  }
+
+  async listDue(reader: string, retryFailed = false): Promise<boolean> {
+    const last = await this.listed(reader);
+    if (last === undefined) return true;
+
+    return last.ok ? last.age >= listMaxAgeMs : retryFailed || last.age >= listRetryMs;
+  }
+
+  async listedFree(reader: string, id: string): Promise<boolean> {
+    return (await this.listed(reader))?.free?.includes(id) ?? false;
+  }
+
+  listFailed(reader: string, message: string): Promise<void> {
+    const checkedAt = new Date(this.now()).toISOString();
+
+    return this.update((current) => ({
+      ...current,
+      models: { ok: false, count: current.models?.count ?? 0, checked_at: checkedAt, reader, error: message.slice(0, 200) },
+    }));
+  }
+
   signedIn(claims: Claims, accessExpiresAt: number | undefined): Promise<void> {
+    this.generation++;
+    this.signIns++;
+    this.account = accountOf(claims);
+    const subject = claims.sub === undefined ? null : displayText(claims.sub);
+    const workspace = claims.wid === undefined ? null : displayText(claims.wid);
+
     return this.update((current) => ({
       ...current,
       signed_in: true,
-      subject: claims.sub === undefined ? null : displayText(claims.sub),
-      workspace: claims.wid === undefined ? null : displayText(claims.wid),
+      subject,
+      workspace,
+      models: subject && workspace && current.subject === subject && current.workspace === workspace ? current.models : null,
       access_expires_at: accessExpiresAt === undefined ? null : new Date(accessExpiresAt).toISOString(),
     }));
   }
 
   signedOut(): Promise<void> {
+    this.generation++;
+
     return this.update((current) => ({
       ...current,
       signed_in: false,
@@ -1321,26 +1625,58 @@ class StatusFile {
     }));
   }
 
-  models(count: number | undefined, error?: string): Promise<void> {
-    const checkedAt = new Date(this.now()).toISOString();
+  /** Starts a listing with the access token's claims, the sign-in its result belongs to. */
+  beginListing(claims: Claims): Listing {
+    this.generation++;
 
-    return this.update((current) => ({
-      ...current,
-      models:
-        count === undefined
-          ? { ok: false, count: current.models?.count ?? 0, checked_at: checkedAt, error: (error ?? "failed").slice(0, 200) }
-          : { ok: true, count, checked_at: checkedAt },
-    }));
+    return {
+      generation: this.generation,
+      subject: claims.sub === undefined ? null : displayText(claims.sub),
+      workspace: claims.wid === undefined ? null : displayText(claims.wid),
+    };
   }
 
-  private update(change: (current: Status) => Omit<Status, "updated_at" | "version" | "client_id" | "session_expires_hint">): Promise<void> {
+  models(
+    observation: Listing,
+    result: ({ count: number; workspace_id?: string; free?: string[] } | { error: string }) & { reader?: string },
+  ): Promise<void> {
+    // A sign-in, sign-out or newer request in this process supersedes even a successful late response.
+    if (observation.generation !== this.generation) return Promise.resolve();
+    const checkedAt = new Date(this.now()).toISOString();
+
+    return this.update((current) =>
+      // Another process sharing the status file may have signed in or out since: the result is not its.
+      current.subject !== observation.subject || current.workspace !== observation.workspace
+        ? null
+        : {
+            ...current,
+            models:
+              "error" in result
+                ? {
+                    ok: false,
+                    count: current.models?.count ?? 0,
+                    checked_at: checkedAt,
+                    reader: result.reader,
+                    error: result.error.slice(0, 200),
+                  }
+                : { ok: true, ...result, checked_at: checkedAt },
+          },
+    );
+  }
+
+  private update(
+    change: (current: Status) => Omit<Status, "updated_at" | "version" | "client_id" | "session_expires_hint"> | null,
+  ): Promise<void> {
     const file = this.profile.status_file;
     if (file === undefined) return Promise.resolve();
 
     this.chain = this.chain.then(async () => {
       try {
+        const changed = change(await this.read(file));
+        if (changed === null) return;
+
         const next: Status = {
-          ...change(await this.read(file)),
+          ...changed,
           version: 1,
           client_id: this.profile.client_id,
           session_expires_hint: null,
@@ -1394,9 +1730,12 @@ class StatusFile {
             ? null
             : {
                 ok: models.ok === true,
+                workspace_id: models.ok === true ? workspaceID(models.workspace_id) : undefined,
                 count: typeof models.count === "number" ? models.count : 0,
                 checked_at: typeof models.checked_at === "string" ? models.checked_at : empty.updated_at,
                 ...(typeof models.error === "string" ? { error: models.error } : {}),
+                ...(typeof models.reader === "string" ? { reader: displayText(models.reader) } : {}),
+                ...(Array.isArray(models.free) ? { free: strings(models.free).slice(0, maxListedFree) } : {}),
               },
       };
     } catch {

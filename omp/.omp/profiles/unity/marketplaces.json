@@ -8,6 +8,14 @@
       "catalogPath": "/home/heynemann/.omp/profiles/unity/plugins/cache/marketplaces/unity-agent-plugin/marketplace.json",
       "addedAt": "2026-10-15T16:26:20.274Z",
       "updatedAt": "2026-10-15T16:26:20.274Z"
+    },
+    {
+      "name": "hepos",
+      "sourceType": "github",
+      "sourceUri": "hepdevorg/hep-plugins",
+      "catalogPath": "/home/heynemann/.omp/profiles/unity/plugins/cache/marketplaces/hepos/marketplace.json",
+      "addedAt": "2026-12-25T21:24:51.725Z",
+      "updatedAt": "2026-12-25T21:24:51.725Z"
     }
   ]
 }

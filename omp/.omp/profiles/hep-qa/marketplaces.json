@@ -4,10 +4,10 @@
     {
       "name": "hepos",
       "sourceType": "github",
-      "sourceUri": "hepdevorg/hep-plugin",
+      "sourceUri": "hepdevorg/hep-plugins",
       "catalogPath": "/home/heynemann/.omp/profiles/hep-qa/plugins/cache/marketplaces/hepos/marketplace.json",
-      "addedAt": "2026-12-22T19:03:32.038Z",
-      "updatedAt": "2026-12-23T15:20:57.793Z"
+      "addedAt": "2026-12-24T02:31:34.438Z",
+      "updatedAt": "2026-12-25T21:14:30.437Z"
     }
   ]
 }
