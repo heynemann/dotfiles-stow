@@ -23,12 +23,16 @@
       "args": ["mcp"]
     },
     "gopls": {
-      "command": "${HOME}/.local/share/mise/shims/gopls",
+      "command": "gopls",
       "args": ["mcp"],
       "timeout": 120000
     },
     "typegraph": {
-      "command": "typegraph-mcp",
+      "command": "npx",
+      "args": [
+        "-y",
+        "typegraph-mcp@0.9.56"
+      ],
       "env": { "TYPEGRAPH_PROJECT_ROOT": "${PWD}" },
       "timeout": 120000
     },

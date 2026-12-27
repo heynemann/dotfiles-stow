@@ -2,6 +2,7 @@
 bun = "latest"
 dotnet = "latest"
 go = "latest"
+"go:github.com/isaacphi/mcp-language-server" = "latest"
 jq = "1.8.2"
 node = "latest"
 openbao = "2.7.3"
