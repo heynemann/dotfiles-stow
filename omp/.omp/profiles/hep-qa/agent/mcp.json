@@ -14,13 +14,13 @@
       "url": "https://mcp.stripe.com"
     },
     "lightpanda": {
-      "command": "/home/linuxbrew/.linuxbrew/bin/lightpanda",
+      "command": "${HOMEBREW_PREFIX:-/home/linuxbrew/.linuxbrew}/bin/lightpanda",
       "args": [
         "mcp"
       ]
     },
     "gopls": {
-      "command": "/home/heynemann/.local/share/mise/shims/gopls",
+      "command": "${HOME}/.local/share/mise/shims/gopls",
       "args": [
         "mcp"
       ],

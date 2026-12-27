@@ -35,6 +35,7 @@ omp/.omp/debug
 omp/.omp/gpu_cache.json
 omp/.omp/install-id
 omp/.omp/logs
+omp/.omp/marketplaces.json
 omp/.omp/natives
 omp/.omp/paperclip
 omp/.omp/plugins
@@ -68,6 +69,7 @@ omp/.omp/profiles/*/debug
 omp/.omp/profiles/*/gpu_cache.json
 omp/.omp/profiles/*/install-id
 omp/.omp/profiles/*/logs
+omp/.omp/profiles/*/marketplaces.json
 omp/.omp/profiles/*/natives
 omp/.omp/profiles/*/paperclip
 omp/.omp/profiles/*/plugins

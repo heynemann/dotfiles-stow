@@ -10,5 +10,5 @@ plan:
   defaultOnStartup: false
 skills:
   customDirectories:
-    - /home/heynemann/.omp/profiles/munder/skills-sh/.agents/skills
-    - /home/heynemann/.omp/profiles/munder/agent/skills
+    - ~/.omp/profiles/munder/skills-sh/.agents/skills
+    - ~/.omp/profiles/munder/agent/skills

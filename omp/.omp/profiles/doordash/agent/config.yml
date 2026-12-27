@@ -15,8 +15,8 @@ skills:
   enableAgentsUser: false
   enableAgentsProject: false
   customDirectories:
-    - /home/heynemann/.omp/profiles/doordash/skills-sh/.agents/skills
-    - /home/heynemann/.omp/profiles/doordash/agent/skills
+    - ~/.omp/profiles/doordash/skills-sh/.agents/skills
+    - ~/.omp/profiles/doordash/agent/skills
 disabledProviders:
   - opencode
   - claude

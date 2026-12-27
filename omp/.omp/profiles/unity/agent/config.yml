@@ -16,8 +16,8 @@ skills:
   enableAgentsUser: false
   enableAgentsProject: false
   customDirectories:
-    - /home/heynemann/.omp/profiles/unity/skills-sh/.agents/skills
-    - /home/heynemann/.omp/profiles/unity/agent/skills
+    - ~/.omp/profiles/unity/skills-sh/.agents/skills
+    - ~/.omp/profiles/unity/agent/skills
 disabledProviders:
   - opencode
   - claude

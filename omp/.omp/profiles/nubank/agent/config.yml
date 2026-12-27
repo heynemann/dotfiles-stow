@@ -22,8 +22,8 @@ skills:
   enableAgentsUser: false
   enableAgentsProject: false
   customDirectories:
-    - /home/heynemann/.omp/profiles/nubank/skills-sh/.agents/skills
-    - /home/heynemann/.omp/profiles/nubank/agent/skills
+    - ~/.omp/profiles/nubank/skills-sh/.agents/skills
+    - ~/.omp/profiles/nubank/agent/skills
 statusLine:
   sessionAccent: false
 dev:

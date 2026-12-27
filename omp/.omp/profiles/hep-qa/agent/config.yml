@@ -15,8 +15,8 @@ skills:
   enableAgentsUser: false
   enableAgentsProject: false
   customDirectories:
-    - /home/heynemann/.omp/profiles/hep-qa/skills-sh/.agents/skills
-    - /home/heynemann/.omp/profiles/hep-qa/agent/skills
+    - ~/.omp/profiles/hep-qa/skills-sh/.agents/skills
+    - ~/.omp/profiles/hep-qa/agent/skills
 codexResets:
   autoRedeem5h: yes
   autoRedeemWeekly: yes
