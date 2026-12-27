@@ -1,5 +1,4 @@
-modelRoles:
-  default: hep-qa-infra/claude-opus-5.5:high
+modelRoles: { default: hep-qa-infra/hep/virtual/anthropic-coding }
 symbolPreset: unicode
 composer:
   shape: box

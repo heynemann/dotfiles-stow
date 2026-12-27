@@ -24,3 +24,6 @@ codexResets:
   autoRedeemWeekly: yes
 update:
   auto: true
+hideThinkingBlock: true
+claudeResets:
+  autoRedeemWeekly: no

@@ -12,3 +12,5 @@ providers:
     discovery:
       type: openai-models-list
 
+providerIcons:
+  hep-qa-infra: provider-icons/hep-qa-infra-3b17c04b.png

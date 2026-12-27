@@ -166,7 +166,7 @@ alias vim="nvim"
 
 # Omp
 export PATH="$HOME/.bun/bin:$PATH"
-alias ompu="brew update && brew upgrade omp && omp plugin marketplace update heynemann && omp plugin upgrade base@heynemann"
+alias ompu="brew update && brew upgrade omp && omp --profile hep-qa plugin marketplace update hepos && omp --profile hep-qa plugin upgrade hep-qa@hepos && omp plugin marketplace update heynemann && omp plugin upgrade base@heynemann"
 
 ompp() {
   local -a profiles
@@ -180,4 +180,27 @@ ompp() {
   else
     omp --profile "$selected" "$@"
   fi
+}
+
+alias update-hepos="omp --profile hep-qa plugin marketplace update hepos && omp --profile hep-qa plugin upgrade hep-qa@hepos && claude plugin marketplace update hepos && claude plugin update hep-qa@hepos"
+
+# Upgrade hep-qa@hepos in every omp profile (default included) that has it installed
+ompu-hepos() {
+  local dir name
+  local -a failed
+  brew update && brew upgrade hepdevorg/hep/hep
+  for dir in $HOME/.omp $HOME/.omp/profiles/*(N/); do
+    grep -qs '"hep-qa@hepos"' $dir/plugins/installed_plugins.json || continue
+    local -a prof=()
+    if [[ $dir == $HOME/.omp ]]; then
+      name=default
+    else
+      name=${dir:t}
+      prof=(--profile $name)
+    fi
+    print -P "%F{cyan}==> $name%f"
+    omp $prof plugin marketplace update hepos && omp $prof plugin upgrade hep-qa@hepos || failed+=$name
+  done
+  (( $#failed )) && { print -P "%F{red}Failed: ${(j:, :)failed}%f"; return 1 }
+  return 0
 }
