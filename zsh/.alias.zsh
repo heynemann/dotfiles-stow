@@ -188,7 +188,7 @@ alias update-hepos="omp --profile hep-qa plugin marketplace update hepos && omp 
 ompu-hepos() {
   local dir name
   local -a failed
-  brew update && brew upgrade hepdevorg/hep/hep
+  brew update && brew upgrade hepdevorg/hep/hep; hep version
   for dir in $HOME/.omp $HOME/.omp/profiles/*(N/); do
     grep -qs '"hep-qa@hepos"' $dir/plugins/installed_plugins.json || continue
     local -a prof=()
