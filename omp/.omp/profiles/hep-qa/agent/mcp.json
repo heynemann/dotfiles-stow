@@ -63,7 +63,7 @@
       ],
       "env": {
         "GRAFANA_URL": "https://grafana.qa.hepinfra.dev",
-        "GRAFANA_SERVICE_ACCOUNT_TOKEN": "!op read 'op://Hep QA/grafana-service-account-token-omps/credential'"
+        "GRAFANA_SERVICE_ACCOUNT_TOKEN": "!d=\"$HOME/.local/state/hepos\"; f=\"$d/grafana-qa-token\"; [ -s \"$f\" ] || { t=$(op read 'op://Hep QA/grafana-service-account-token-omps/credential') && [ -n \"$t\" ] && mkdir -p \"$d\" && n=$(mktemp \"$f.XXXXXX\") && printf %s \"$t\" >\"$n\" && mv \"$n\" \"$f\"; }; cat \"$f\""
       }
     }
   }
