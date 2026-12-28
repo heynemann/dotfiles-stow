@@ -55,6 +55,16 @@
         "-y",
         "chrome-devtools-mcp@latest"
       ]
+    },
+    "grafana": {
+      "command": "uvx",
+      "args": [
+        "mcp-grafana@2.10.0"
+      ],
+      "env": {
+        "GRAFANA_URL": "https://grafana.qa.hepinfra.dev",
+        "GRAFANA_SERVICE_ACCOUNT_TOKEN": "!op read 'op://Hep QA/grafana-service-account-token-omps/credential'"
+      }
     }
   }
 }
