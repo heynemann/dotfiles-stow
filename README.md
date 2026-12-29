@@ -39,22 +39,6 @@ Then, on every computer:
    the Gateway extensions of OpenCode and Pi, which depend on the installed hep.
 4. In Claude Code and Codex, accept the `hepos` marketplace and the `hep-qa` plugin.
 
-## Shorter command output with Hypa
-
-Claude Code and every omp profile shorten large Bash output with
-[Hypa](https://github.com/Hypabolic/Hypa) before the model reads it. The rules are in
-`hypa/.local/bin/hypa-compress-output`. Commands run unchanged, and the shortened result names
-the file with the full output, kept for 7 days in `~/.cache/hypa-compress-output`. In omp this
-only covers what omp's own shell minimizer leaves alone.
-
-Install `hypa` and `python3`, then run `make`. Do not run `hypa init`: it replaces the link to
-`~/.claude/settings.json` with a file, and its hook approves the commands it rewrites and stops
-them after 30 seconds. For a new omp profile, link the extension:
-
-```sh
-ln -s ../../../../agent/extensions/hypa-compress-output.ts omp/.omp/profiles/<name>/agent/extensions/
-```
-
 ## hep UX architect
 
 The `hep` oh-my-pi profile provides the `ux-architect` sub-agent in

@@ -1,1 +1,0 @@
-../../../../agent/extensions/hypa-compress-output.ts

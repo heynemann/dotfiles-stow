@@ -11,32 +11,6 @@
     "ANTHROPIC_DEFAULT_MODEL": "anthropic/claude-sonnet-5-6",
     "CLAUDE_CODE_MAX_CONTEXT_TOKENS": "524288"
   },
-  "hooks": {
-    "SessionStart": [
-      {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"$HOME/.claude/hooks/hypa-agent-state.sh\" session",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"$HOME/.local/bin/hypa-compress-output\" claude",
-            "timeout": 10
-          }
-        ]
-      }
-    ]
-  },
   "modelPicker": {
     "options": [
       {
