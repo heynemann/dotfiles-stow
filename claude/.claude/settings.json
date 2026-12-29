@@ -23,6 +23,18 @@
           }
         ]
       }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/.local/bin/hypa-compress-output\" claude",
+            "timeout": 10
+          }
+        ]
+      }
     ]
   },
   "modelPicker": {
