@@ -62,3 +62,4 @@ export PATH="$HOME/.stripe/bin:$PATH"
 
 # Added by Antigravity CLI installer
 export PATH="$HOME/.local/bin:$PATH"
+export OP_ACCOUNT="my.1password.com"
