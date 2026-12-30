@@ -121,3 +121,4 @@ omp/.omp/profiles/*/agent/secret-placeholder.key
 !/pi/.pi/agent/themes
 # Written on each computer by `hep install gateway`.
 /pi/.pi/agent/extensions/hepos-gateway-*
+__pycache__

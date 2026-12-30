@@ -27,3 +27,5 @@ update:
 hideThinkingBlock: true
 claudeResets:
   autoRedeemWeekly: no
+compaction:
+  thresholdTokens: 300000

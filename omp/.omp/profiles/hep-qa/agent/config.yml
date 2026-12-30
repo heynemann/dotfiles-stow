@@ -1,4 +1,4 @@
-modelRoles: { default: hep-qa-infra/hep/virtual/anthropic-coding }
+modelRoles: { default: hep-qa-infra/hep/virtual/openai-coding:high }
 symbolPreset: unicode
 composer:
   shape: box
@@ -22,3 +22,6 @@ codexResets:
   autoRedeemWeekly: yes
 update:
   auto: true
+hideThinkingBlock: true
+compaction:
+  thresholdTokens: 300000

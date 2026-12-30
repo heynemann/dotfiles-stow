@@ -5,5 +5,5 @@
   "gateway": "https://gw.llm.qa.hep.dev",
   "issuer": "https://id.qa.hep.dev",
   "client_id": "hepg-omp",
-  "status_file": "/Users/heynemann/.config/hep/gateway/sessions/omp-qa-cf41219a.json"
+  "status_file": "/home/heynemann/.config/hep/gateway/sessions/omp-qa-7932dff2.json"
 }

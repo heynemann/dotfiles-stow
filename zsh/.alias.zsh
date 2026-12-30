@@ -189,6 +189,7 @@ ompu-hepos() {
   local dir name
   local -a failed
   brew update && brew upgrade hepdevorg/hep/hep; hep version
+  hep install --qa --yes --no-brain --force && echo "Updated all hep installs to new hep version."
   for dir in $HOME/.omp $HOME/.omp/profiles/*(N/); do
     grep -qs '"hep-qa@hepos"' $dir/plugins/installed_plugins.json || continue
     local -a prof=()
